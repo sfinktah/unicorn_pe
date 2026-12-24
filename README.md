@@ -1,16 +1,20 @@
 # Unicorn PE · sfinktah's fork
 
-Upstream could already emulate a Windows PE, dump its image, repair imports and
-process VMProtect strings and imports. I wanted to ask a less tedious question.
-**What did this particular function do to memory?** Apparently the price of an
-answer was a second career in the funerary administration of bytes.
+I required one fact from a dead executable.
+
+**What did this particular function do to memory?**
+
+Upstream offered to emulate the Windows PE, dump the image, repair its imports
+and process its VMProtect strings and imports. All perfectly respectable rites.
+I had asked for the testimony of a single metacarpal and been presented with
+an articulated skeleton, a shovel, and the sincere congratulations of the clergy.
 
 This fork can run selected x64 routines in a mapped image, trace their reads
 and writes, and save the results by function. It also adds signature searches,
 instruction-history matching and an expanded unpacking workflow. The original
 README survives [below](#unicorn-pe), in the exact condition in which I exhumed it.
 
-## Running individual functions
+## Running individual functions, or the lesser resurrection
 
 Give `--start` a hexadecimal virtual address. Repeat it for several routines,
 or supply a file of whitespace-separated hexadecimal addresses. Quote the
@@ -21,8 +25,8 @@ file form lest your shell develop literary ambitions.
 .\x64\Release\unicorn_pe.exe sample.exe "--start=<addresses.txt" --save-written=writes
 ```
 
-The addresses are illustrative. I have yet to be entrusted with the contents
-of your executable.
+These addresses are examples. Should either happen to be correct for your
+executable, I would appreciate your discretion. I have quite enough to answer for.
 
 Each selected routine gets a call prologue and a register reset. **Explicit
 starts share memory.** The manual execution loop turns off write restoration,
@@ -39,7 +43,7 @@ with the security of your workstation.
 - The emulator normalises image addresses for analysis. Some paths assume
   a base of `0x140000000`. Check the image before canonising the output.
 
-## Memory traces and extracted data
+## Memory traces and the disposition of the remains
 
 | Option | What survives the autopsy |
 | --- | --- |
@@ -53,10 +57,11 @@ Use the range summaries to see **where** a routine touched the image. Keep
 the blobs when you need **what** it read or wrote. The function batch runner
 loads and updates `files.json` in the write directory, indexing results by
 address and length with references to the originating function and output.
-This spares you the traditional scholarly exercise of opening four hundred
-anonymous binary files and hoping one of them looks familiar.
+You may, of course, identify four hundred anonymous binary files by hand.
+The Ninth House has a long tradition of contemplative labour. Even here
+we should think you were doing it for attention.
 
-## Finding functions and putting names to them
+## Finding functions and compelling them to give their names
 
 - `--find` searches for known checks. `--find-ref` accepts repeatable search
   expressions with [brace expansion](unicorn_pe/BraceExpander.cpp). The
@@ -64,22 +69,23 @@ anonymous binary files and hoping one of them looks familiar.
   address resolution.
 - `--find-balance` (alias `--decrypt`) scans for a specific instruction
   signature, follows relative targets, sorts and deduplicates the addresses,
-  then queues the matching routines for emulation. The alias gives a rather
-  grand account of its qualifications. It knows a particular family of
-  routines. It has no general insight into the mysteries of cryptography.
+  then queues the matching routines for emulation. The alias was evidently
+  conferred by a loving parent. Its actual talents extend to recognising
+  one particular family of routines.
 - [MegaFunc](unicorn_pe/MegaFunc.cpp) maintains a persistent function index,
   checks whether its source has changed and provides lookups in both
   directions. For `sample.exe`, the loader looks for `sample.funcs.json`
   and falls back to `default.funcs.json`. It also reads numeric address
   entries from `sample.names.json` for diagnostic labels.
 
-## Instruction history and deobfuscation
+## Instruction history, deobfuscation and the limits of penance
 
 `--disasm` displays executed instructions. The experimental `--obfu` path
 keeps a rolling history of 32 instructions and matches sequences using
 mnemonics and operands. It can recognise recurring obfuscation patterns,
-suppress stretches of disassembly and mark the omission. A line of dots is
-occasionally the most charitable possible review of a compiler's work.
+suppress stretches of disassembly and mark the omission. I have read those
+instructions on your behalf. If you feel that you, too, ought to suffer,
+plain `--disasm` remains available.
 
 The relevant anatomy is in [FuncTailInsn](unicorn_pe/FuncTailInsn.h),
 [multimatch](unicorn_pe/multimatch.cpp), the
@@ -93,7 +99,10 @@ an [instruction interface](unicorn_pe/InsnShimInterface.h) and an experimental
 `--unpack` adds a whole-image workflow alongside upstream's `--packed`
 handling. It can also record individual written blobs. `--dump` and
 `--save-dump` request a PE dump. A collection of writes and a reconstructed
-executable are different specimens. Label the jars.
+executable are different specimens. Label the jars. I have seen what you
+consider a system of nomenclature and I wish to be quite explicit on this
+point. **Which** final, **whose** final, and by what process of theological
+reasoning did you arrive at `final_final2`?
 
 | Options | Purpose |
 | --- | --- |
@@ -107,28 +116,30 @@ Several paths contain hard-coded signatures, addresses and assumptions about
 call order. The second call in an unrelated program is under no ecclesiastical
 obligation to serve the same purpose.
 
-## Windows emulation and build notes
+## Windows emulation and the minimum requirements for a miracle
 
 The fork modifies BlackBone's PE loader and manual mapper, adjusts emulated
 process and thread IDs, and adds [API handlers](unicorn_pe/emuapi.cpp) for
 `GetCurrentProcess`, `VirtualProtect`, `VirtualQuery`, `VirtualQueryEx` and
-`GetSystemInfo`. These are partial models of Windows. The entire operating
-system has mercifully been left out of the repository.
+`GetSystemInfo`. These are partial models. A sufficiently incurious program
+may die believing it spent its entire life in Windows. I consider this a
+pastoral kindness.
 
 Open [unicorn_pe.sln](unicorn_pe.sln) in Visual Studio with the **v142 C++
 toolset** and build **x64 Release** or **x64 Debug**. The application uses
 C++17. The tree includes Unicorn, Capstone, BlackBone, local vcpkg headers
 and libraries under `vendor/`, and copies of `unicorn_pe.exe` and `yasm.exe`
-under `x64/Release/`. A checked-in executable is evidence of a past build.
-It is a remarkably poor witness under cross-examination about the current one.
+under `x64/Release/`. The presence of a compiled binary establishes that
+somebody, at some point, enjoyed the favour of God. You will observe that
+neither the beneficiary nor the duration of the favour is specified.
 
 The supporting code includes the `argh` option parser, repeatable arguments,
 a whitespace and expression tokeniser, logging, hex dumps, filesystem and
 temporary-file helpers, string utilities, memory wrappers and JSON serialisation.
 The principal execution paths live in [unicorn_pe.cpp](unicorn_pe/unicorn_pe.cpp).
-Yes, still in the one file.
+I am aware of the length of the file. I was there.
 
-## Provenance
+## Provenance and an accounting of sins
 
 This fork descends from [hzqst/unicorn_pe at 592bed6](https://github.com/hzqst/unicorn_pe/commit/592bed62735d746c910609546c0db00c5771ae01)
 (7 January 2022). The [first 20 fork commits](https://github.com/sfinktah/unicorn_pe/compare/592bed6...8fd4af1)
@@ -142,7 +153,7 @@ every line of a third-party header. The application directory accounted for
 | 12–25 May 2022 | Instruction history, sequence matching, search and disassembly |
 | 27–28 May 2022 | Brace expansion, refactoring, dependencies and memory expressions |
 | 2–12 June 2022 | Balance-function discovery and JSON indexing of writes |
-| 21 October 2022 | Further changes recorded under the exhaustively descriptive commit title “meh” |
+| 21 October 2022 | “meh”. I have reproduced the commit message in its scholarly entirety. |
 | 13 October 2024 | Matcher refactoring, diStorm integration and build updates |
 
 ---
